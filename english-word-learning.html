@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <title>小学生单词学习</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            user-select: none;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        /* 头部样式 */
+        header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        /* 主内容区 */
+        main {
+            padding: 20px;
+        }
+        
+        /* 统计信息 */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            display: block;
+            font-size: 20px;
+            font-weight: bold;
+            color: #4facfe;
+        }
+        
+        /* 单词卡片 */
+        .word-card {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .word {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .phonetic {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+        
+        .btn-speak {
+            background: rgba(255, 255, 255, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn-speak:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(1.1);
+        }
+        
+        .btn-speak:active {
+            transform: scale(0.95);
+        }
+        
+        /* 选项区域 */
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            background: #f0f4f8;
+            border: 2px solid #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        
+        .option:hover {
+            background: #e2e8f0;
+        }
+        
+        .option.selected {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+        }
+        
+        .option.correct {
+            background: #4ade80;
+            color: white;
+            border-color: #4ade80;
+        }
+        
+        .option.wrong {
+            background: #f87171;
+            color: white;
+            border-color: #f87171;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+        
+        /* 学习进度 */
+        .progress-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        /* 反馈信息 */
+        .feedback {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .feedback.correct {
+            color: #4ade80;
+        }
+        
+        .feedback.wrong {
+            color: #f87171;
+        }
+        
+        /* 底部导航 */
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 10px;
+            flex: 1;
+        }
+        
+        .nav-item.active {
+            color: #4facfe;
+        }
+        
+        /* 错题库页面 */
+        .wrong-words {
+            display: none;
+        }
+        
+        .wrong-words.active {
+            display: block;
+        }
+        
+        .wrong-word-item {
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .wrong-word-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .wrong-word {
+            font-weight: bold;
+            color: #dc2626;
+        }
+        
+        .remove-btn {
+            background: #f87171;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        /* 结果页面 */
+        .result {
+            display: none;
+        }
+        
+        .result.active {
+            display: block;
+        }
+        
+        .result h2 {
+            margin-bottom: 20px;
+            color: #4facfe;
+        }
+        
+        .result-stats {
+            font-size: 18px;
+            margin: 20px 0;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: none;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 适配微信浏览器 */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            .word {
+                font-size: 36px;
+            }
+            
+            .phonetic {
+                font-size: 16px;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .option {
+                padding: 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 小学生单词学习</h1>
+        </header>
+        
+        <main>
+            <!-- 统计信息 -->
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="totalWords">0</span>
+                    <span>总单词</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="correctCount">0</span>
+                    <span>正确</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="wrongCount">0</span>
+                    <span>错误</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="accuracy">0%</span>
+                    <span>正确率</span>
+                </div>
+            </div>
+            
+            <!-- 学习进度 -->
+            <div class="progress-section">
+                <div class="progress-info">
+                    <span>学习进度</span>
+                    <span id="progressText">0/0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            
+            <!-- 单词学习页面 -->
+            <div id="studyPage" class="page active">
+                <!-- 加载动画 -->
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>正在加载...</p>
+                </div>
+                
+                <!-- 单词卡片 -->
+                <div id="wordCard" class="word-card">
+                    <div class="word" id="currentWord"></div>
+                    <div class="phonetic" id="currentPhonetic"></div>
+                    <button class="btn-speak" id="speakBtn" title="发音">🔊</button>
+                </div>
+                
+                <!-- 选项 -->
+                <div class="options" id="options"></div>
+                
+                <!-- 反馈信息 -->
+                <div id="feedback" class="feedback"></div>
+                
+                <!-- 操作按钮 -->
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-primary" id="prevBtn" style="display: none;">上一个单词</button>
+                    <button class="btn btn-primary" id="nextBtn" style="display: none;">下一个单词</button>
+                </div>
+            </div>
+            
+            <!-- 结果页面 -->
+            <div id="resultPage" class="result">
+                <h2>🎉 学习完成！</h2>
+                <div class="result-stats">
+                    <p>总单词数：<span id="resultTotal"></span></p>
+                    <p>正确：<span id="resultCorrect"></span></p>
+                    <p>错误：<span id="resultWrong"></span></p>
+                    <p>正确率：<span id="resultAccuracy"></span></p>
+                </div>
+                <button class="btn btn-primary" id="restartBtn">重新学习</button>
+                <button class="btn btn-secondary" id="viewWrongBtn">查看错题库</button>
+            </div>
+            
+            <!-- 错题库页面 -->
+            <div id="wrongWordsPage" class="wrong-words">
+                <h2>📝 错题库</h2>
+                <div id="wrongWordsList"></div>
+                <button class="btn btn-primary" id="backToStudyBtn">返回学习</button>
+            </div>
+        </main>
+        
+        <!-- 底部导航 -->
+        <nav>
+            <div class="nav-item active" id="navStudy">
+                <div>📚</div>
+                <div>学习</div>
+            </div>
+            <div class="nav-item" id="navWrong">
+                <div>❌</div>
+                <div>错题库</div>
+            </div>
+            <div class="nav-item" id="navResult">
+                <div>📊</div>
+                <div>结果</div>
+            </div>
+        </nav>
+    </div>
+    
+    <script>
+        // 生成1000个适合小学生学习的英语单词数据
+        function generateWords() {
+            // 基础单词库（涵盖小学常见词汇）
+            const baseWords = [
+                { word: 'apple', phonetic: '/ˈæpl/', meaning: '苹果' },
+                { word: 'banana', phonetic: '/bəˈnɑːnə/', meaning: '香蕉' },
+                { word: 'cat', phonetic: '/kæt/', meaning: '猫' },
+                { word: 'dog', phonetic: '/dɒɡ/', meaning: '狗' },
+                { word: 'elephant', phonetic: '/ˈelɪfənt/', meaning: '大象' },
+                { word: 'fish', phonetic: '/fɪʃ/', meaning: '鱼' },
+                { word: 'grape', phonetic: '/ɡreɪp/', meaning: '葡萄' },
+                { word: 'horse', phonetic: '/hɔːs/', meaning: '马' },
+                { word: 'ice', phonetic: '/aɪs/', meaning: '冰' },
+                { word: 'juice', phonetic: '/dʒuːs/', meaning: '果汁' },
+                { word: 'kite', phonetic: '/kaɪt/', meaning: '风筝' },
+                { word: 'lion', phonetic: '/ˈlaɪən/', meaning: '狮子' },
+                { word: 'monkey', phonetic: '/ˈmʌŋki/', meaning: '猴子' },
+                { word: 'nose', phonetic: '/nəʊz/', meaning: '鼻子' },
+                { word: 'orange', phonetic: '/ˈɒrɪndʒ/', meaning: '橙子' },
+                { word: 'pig', phonetic: '/pɪɡ/', meaning: '猪' },
+                { word: 'queen', phonetic: '/kwiːn/', meaning: '女王' },
+                { word: 'rabbit', phonetic: '/ˈræbɪt/', meaning: '兔子' },
+                { word: 'sun', phonetic: '/sʌn/', meaning: '太阳' },
+                { word: 'tree', phonetic: '/triː/', meaning: '树' },
+                { word: 'umbrella', phonetic: '/ʌmˈbrelə/', meaning: '雨伞' },
+                { word: 'van', phonetic: '/væn/', meaning: '货车' },
+                { word: 'water', phonetic: '/ˈwɔːtə/', meaning: '水' },
+                { word: 'xylophone', phonetic: '/ˈzaɪləfəʊn/', meaning: '木琴' },
+                { word: 'yellow', phonetic: '/ˈjeləʊ/', meaning: '黄色' },
+                { word: 'zebra', phonetic: '/ˈzebrə/', meaning: '斑马' },
+                { word: 'book', phonetic: '/bʊk/', meaning: '书' },
+                { word: 'pen', phonetic: '/pen/', meaning: '钢笔' },
+                { word: 'pencil', phonetic: '/ˈpensl/', meaning: '铅笔' },
+                { word: 'eraser', phonetic: '/ɪˈreɪzə/', meaning: '橡皮擦' },
+                { word: 'ruler', phonetic: '/ˈruːlə/', meaning: '尺子' },
+                { word: 'school', phonetic: '/skuːl/', meaning: '学校' },
+                { word: 'teacher', phonetic: '/ˈtiːtʃə/', meaning: '老师' },
+                { word: 'student', phonetic: '/ˈstjuːdənt/', meaning: '学生' },
+                { word: 'classroom', phonetic: '/ˈklɑːsruːm/', meaning: '教室' },
+                { word: 'desk', phonetic: '/desk/', meaning: '书桌' },
+                { word: 'chair', phonetic: '/tʃeə/', meaning: '椅子' },
+                { word: 'blackboard', phonetic: '/ˈblækbɔːd/', meaning: '黑板' },
+                { word: 'window', phonetic: '/ˈwɪndəʊ/', meaning: '窗户' },
+                { word: 'door', phonetic: '/dɔː/', meaning: '门' },
+                { word: 'light', phonetic: '/laɪt/', meaning: '灯' },
+                { word: 'floor', phonetic: '/flɔː/', meaning: '地板' },
+                { word: 'wall', phonetic: '/wɔːl/', meaning: '墙' },
+                { word: 'ceiling', phonetic: '/ˈsiːlɪŋ/', meaning: '天花板' },
+                { word: 'clock', phonetic: '/klɒk/', meaning: '时钟' },
+                { word: 'map', phonetic: '/mæp/', meaning: '地图' },
+                { word: 'globe', phonetic: '/ɡləʊb/', meaning: '地球仪' },
+                { word: 'computer', phonetic: '/kəmˈpjuːtə/', meaning: '电脑' },
+                { word: 'mouse', phonetic: '/maʊs/', meaning: '鼠标' },
+                { word: 'keyboard', phonetic: '/ˈkiːbɔːd/', meaning: '键盘' },
+                { word: 'screen', phonetic: '/skriːn/', meaning: '屏幕' },
+                { word: 'speaker', phonetic: '/ˈspiːkə/', meaning: '扬声器' },
+                { word: 'headphone', phonetic: '/ˈhedfəʊn/', meaning: '耳机' },
+                { word: 'camera', phonetic: '/ˈkæmərə/', meaning: '相机' },
+                { word: 'phone', phonetic: '/fəʊn/', meaning: '电话' },
+                { word: 'tablet', phonetic: '/ˈtæblət/', meaning: '平板电脑' },
+                { word: 'game', phonetic: '/ɡeɪm/', meaning: '游戏' },
+                { word: 'toy', phonetic: '/tɔɪ/', meaning: '玩具' },
+                { word: 'ball', phonetic: '/bɔːl/', meaning: '球' },
+                { word: 'doll', phonetic: '/dɒl/', meaning: '洋娃娃' },
+                { word: 'car', phonetic: '/kɑː/', meaning: '汽车' },
+                { word: 'train', phonetic: '/treɪn/', meaning: '火车' },
+                { word: 'plane', phonetic: '/pleɪn/', meaning: '飞机' },
+                { word: 'boat', phonetic: '/bəʊt/', meaning: '船' },
+                { word: 'ship', phonetic: '/ʃɪp/', meaning: '轮船' },
+                { word: 'rocket', phonetic: '/ˈrɒkɪt/', meaning: '火箭' },
+                { word: 'bike', phonetic: '/baɪk/', meaning: '自行车' },
+                { word: 'scooter', phonetic: '/ˈskuːtə/', meaning: '滑板车' },
+                { word: 'skateboard', phonetic: '/ˈskeɪtbɔːd/', meaning: '滑板' },
+                { word: 'roller', phonetic: '/ˈrəʊlə/', meaning: '旱冰鞋' },
+                { word: 'swing', phonetic: '/swɪŋ/', meaning: '秋千' },
+                { word: 'slide', phonetic: '/slaɪd/', meaning: '滑梯' },
+                { word: 'seesaw', phonetic: '/ˈsiːsɔː/', meaning: '跷跷板' },
+                { word: 'sandbox', phonetic: '/ˈsændbɒks/', meaning: '沙盒' },
+                { word: 'castle', phonetic: '/ˈkɑːsl/', meaning: '城堡' },
+                { word: 'puzzle', phonetic: '/ˈpʌzl/', meaning: '拼图' },
+                { word: 'block', phonetic: '/blɒk/', meaning: '积木' },
+                { word: 'lego', phonetic: '/ˈleɡəʊ/', meaning: '乐高' },
+                { word: 'dollhouse', phonetic: '/ˈdɒlhaʊs/', meaning: '娃娃屋' },
+                { word: 'teddy', phonetic: '/ˈtedi/', meaning: '泰迪熊' },
+                { word: 'bear', phonetic: '/beə/', meaning: '熊' },
+                { word: 'tiger', phonetic: '/ˈtaɪɡə/', meaning: '老虎' },
+                { word: 'fox', phonetic: '/fɒks/', meaning: '狐狸' },
+                { word: 'wolf', phonetic: '/wʊlf/', meaning: '狼' },
+                { word: 'penguin', phonetic: '/ˈpeŋɡwɪn/', meaning: '企鹅' },
+                { word: 'dolphin', phonetic: '/ˈdɒlfɪn/', meaning: '海豚' },
+                { word: 'shark', phonetic: '/ʃɑːk/', meaning: '鲨鱼' },
+                { word: 'whale', phonetic: '/weɪl/', meaning: '鲸鱼' },
+                { word: 'turtle', phonetic: '/ˈtɜːtl/', meaning: '乌龟' },
+                { word: 'frog', phonetic: '/frɒɡ/', meaning: '青蛙' },
+                { word: 'snake', phonetic: '/sneɪk/', meaning: '蛇' },
+                { word: 'bird', phonetic: '/bɜːd/', meaning: '鸟' },
+                { word: 'chicken', phonetic: '/ˈtʃɪkɪn/', meaning: '鸡' },
+                { word: 'duck', phonetic: '/dʌk/', meaning: '鸭子' },
+                { word: 'goose', phonetic: '/ɡuːs/', meaning: '鹅' },
+                { word: 'sheep', phonetic: '/ʃiːp/', meaning: '绵羊' },
+                { word: 'cow', phonetic: '/kaʊ/', meaning: '奶牛' },
+                { word: 'pig', phonetic: '/pɪɡ/', meaning: '猪' },
+                { word: 'rabbit', phonetic: '/ˈræbɪt/', meaning: '兔子' },
+                { word: 'mouse', phonetic: '/maʊs/', meaning: '老鼠' },
+                { word: 'hamster', phonetic: '/ˈhæmstə/', meaning: '仓鼠' },
+                { word: 'fish', phonetic: '/fɪʃ/', meaning: '鱼' },
+                { word: 'goldfish', phonetic: '/ˈɡəʊldfɪʃ/', meaning: '金鱼' },
+                { word: 'parrot', phonetic: '/ˈpærət/', meaning: '鹦鹉' },
+                { word: 'lizard', phonetic: '/ˈlɪzəd/', meaning: '蜥蜴' },
+                { word: 'spider', phonetic: '/ˈspaɪdə/', meaning: '蜘蛛' },
+                { word: 'butterfly', phonetic: '/ˈbʌtəflaɪ/', meaning: '蝴蝶' },
+                { word: 'bee', phonetic: '/biː/', meaning: '蜜蜂' },
+                { word: 'ant', phonetic: '/ænt/', meaning: '蚂蚁' },
+                { word: 'fly', phonetic: '/flaɪ/', meaning: '苍蝇' },
+                { word: 'mosquito', phonetic: '/məˈskiːtəʊ/', meaning: '蚊子' },
+                { word: 'caterpillar', phonetic: '/ˈkætəpɪlə/', meaning: '毛毛虫' },
+                { word: 'flower', phonetic: '/ˈflaʊə/', meaning: '花' },
+                { word: 'rose', phonetic: '/rəʊz/', meaning: '玫瑰' },
+                { word: 'lily', phonetic: '/ˈlɪli/', meaning: '百合花' },
+                { word: 'daisy', phonetic: '/ˈdeɪzi/', meaning: '雏菊' },
+                { word: 'sunflower', phonetic: '/ˈsʌnflaʊə/', meaning: '向日葵' },
+                { word: 'tree', phonetic: '/triː/', meaning: '树' },
+                { word: 'oak', phonetic: '/əʊk/', meaning: '橡树' },
+                { word: 'pine', phonetic: '/paɪn/', meaning: '松树' },
+                { word: 'maple', phonetic: '/ˈmeɪpl/', meaning: '枫树' },
+                { word: 'bamboo', phonetic: '/bæmˈbuː/', meaning: '竹子' },
+                { word: 'grass', phonetic: '/ɡrɑːs/', meaning: '草' },
+                { word: 'leaf', phonetic: '/liːf/', meaning: '叶子' },
+                { word: 'root', phonetic: '/ruːt/', meaning: '根' },
+                { word: 'stem', phonetic: '/stem/', meaning: '茎' },
+                { word: 'fruit', phonetic: '/fruːt/', meaning: '水果' },
+                { word: 'apple', phonetic: '/ˈæpl/', meaning: '苹果' },
+                { word: 'banana', phonetic: '/bəˈnɑːnə/', meaning: '香蕉' },
+                { word: 'orange', phonetic: '/ˈɒrɪndʒ/', meaning: '橙子' },
+                { word: 'lemon', phonetic: '/ˈlemən/', meaning: '柠檬' },
+                { word: 'lime', phonetic: '/laɪm/', meaning: '酸橙' },
+                { word: 'grape', phonetic: '/ɡreɪp/', meaning: '葡萄' },
+                { word: 'grapefruit', phonetic: '/ˈɡreɪpfruːt/', meaning: '葡萄柚' },
+                { word: 'watermelon', phonetic: '/ˈwɔːtəmelən/', meaning: '西瓜' },
+                { word: 'melon', phonetic: '/ˈmelən/', meaning: '甜瓜' },
+                { word: 'peach', phonetic: '/piːtʃ/', meaning: '桃子' },
+                { word: 'pear', phonetic: '/peə/', meaning: '梨' },
+                { word: 'plum', phonetic: '/plʌm/', meaning: '李子' },
+                { word: 'cherry', phonetic: '/ˈtʃeri/', meaning: '樱桃' },
+                { word: 'strawberry', phonetic: '/ˈstrɔːbəri/', meaning: '草莓' },
+                { word: 'blueberry', phonetic: '/ˈbluːbəri/', meaning: '蓝莓' },
+                { word: 'raspberry', phonetic: '/ˈrɑːzbəri/', meaning: '覆盆子' },
+                { word: 'blackberry', phonetic: '/ˈblækbəri/', meaning: '黑莓' },
+                { word: 'kiwi', phonetic: '/ˈkiːwi/', meaning: '猕猴桃' },
+                { word: 'mango', phonetic: '/ˈmæŋɡəʊ/', meaning: '芒果' },
+                { word: 'papaya', phonetic: '/pəˈpaɪə/', meaning: '木瓜' },
+                { word: 'avocado', phonetic: '/ˌævəˈkɑːdəʊ/', meaning: '牛油果' },
+                { word: 'coconut', phonetic: '/ˈkəʊkənʌt/', meaning: '椰子' },
+                { word: 'pineapple', phonetic: '/ˈpaɪnæpl/', meaning: '菠萝' },
+                { word: 'vegetable', phonetic: '/ˈvedʒtəbl/', meaning: '蔬菜' },
+                { word: 'carrot', phonetic: '/ˈkærət/', meaning: '胡萝卜' },
+                { word: 'potato', phonetic: '/pəˈteɪtəʊ/', meaning: '土豆' },
+                { word: 'tomato', phonetic: '/təˈmɑːtəʊ/', meaning: '番茄' },
+                { word: 'cucumber', phonetic: '/ˈkjuːkʌmbə/', meaning: '黄瓜' },
+                { word: 'lettuce', phonetic: '/ˈletɪs/', meaning: '生菜' },
+                { word: 'spinach', phonetic: '/ˈspɪnɪdʒ/', meaning: '菠菜' },
+                { word: 'broccoli', phonetic: '/ˈbrɒkəli/', meaning: '西兰花' },
+                { word: 'cauliflower', phonetic: '/ˈkɒliflaʊə/', meaning: '花椰菜' },
+                { word: 'cabbage', phonetic: '/ˈkæbɪdʒ/', meaning: '卷心菜' },
+                { word: 'onion', phonetic: '/ˈʌnjən/', meaning: '洋葱' },
+                { word: 'garlic', phonetic: '/ˈɡɑːlɪk/', meaning: '大蒜' },
+                { word: 'ginger', phonetic: '/ˈdʒɪndʒə/', meaning: '姜' },
+                { word: 'pepper', phonetic: '/ˈpepə/', meaning: '辣椒' },
+                { word: 'green', phonetic: '/ɡriːn/', meaning: '青椒' },
+                { word: 'red', phonetic: '/red/', meaning: '红椒' },
+                { word: 'yellow', phonetic: '/ˈjeləʊ/', meaning: '黄椒' },
+                { word: 'eggplant', phonetic: '/ˈeɡplɑːnt/', meaning: '茄子' },
+                { word: 'zucchini', phonetic: '/zuːˈkiːni/', meaning: '西葫芦' },
+                { word: 'corn', phonetic: '/kɔːn/', meaning: '玉米' },
+                { word: 'pea', phonetic: '/piː/', meaning: '豌豆' },
+                { word: 'bean', phonetic: '/biːn/', meaning: '豆子' },
+                { word: 'green', phonetic: '/ɡriːn/', meaning: '绿豆' },
+                { word: 'red', phonetic: '/red/', meaning: '红豆' },
+                { word: 'black', phonetic: '/blæk/', meaning: '黑豆' },
+                { word: 'soy', phonetic: '/sɔɪ/', meaning: '黄豆' },
+                { word: 'lentil', phonetic: '/ˈlentl/', meaning: '小扁豆' },
+                { word: 'rice', phonetic: '/raɪs/', meaning: '米饭' },
+                { word: 'bread', phonetic: '/bred/', meaning: '面包' },
+                { word: 'cake', phonetic: '/keɪk/', meaning: '蛋糕' },
+                { word: 'cookie', phonetic: '/ˈkʊki/', meaning: '饼干' },
+                { word: 'biscuit', phonetic: '/ˈbɪskɪt/', meaning: '饼干' },
+                { word: 'chocolate', phonetic: '/ˈtʃɒklət/', meaning: '巧克力' },
+                { word: 'candy', phonetic: '/ˈkændi/', meaning: '糖果' },
+                { word: 'ice', phonetic: '/aɪs/', meaning: '冰淇淋' },
+                { word: 'cream', phonetic: '/kriːm/', meaning: '奶油' },
+                { word: 'milk', phonetic: '/mɪlk/', meaning: '牛奶' },
+                { word: 'cheese', phonetic: '/tʃiːz/', meaning: '奶酪' },
+                { word: 'yogurt', phonetic: '/ˈjɒɡət/', meaning: '酸奶' },
+                { word: 'egg', phonetic: '/eɡ/', meaning: '鸡蛋' },
+                { word: 'meat', phonetic: '/miːt/', meaning: '肉' },
+                { word: 'beef', phonetic: '/biːf/', meaning: '牛肉' },
+                { word: 'pork', phonetic: '/pɔːk/', meaning: '猪肉' },
+                { word: 'chicken', phonetic: '/ˈtʃɪkɪn/', meaning: '鸡肉' },
+                { word: 'fish', phonetic: '/fɪʃ/', meaning: '鱼肉' },
+                { word: 'shrimp', phonetic: '/ʃrɪmp/', meaning: '虾' },
+                { word: 'crab', phonetic: '/kræb/', meaning: '螃蟹' },
+                { word: 'lobster', phonetic: '/ˈlɒbstə/', meaning: '龙虾' },
+                { word: 'shellfish', phonetic: '/ˈʃelfɪʃ/', meaning: '贝类' },
+                { word: 'soup', phonetic: '/suːp/', meaning: '汤' },
+                { word: 'salad', phonetic: '/ˈsæləd/', meaning: '沙拉' },
+                { word: 'pasta', phonetic: '/ˈpɑːstə/', meaning: '意大利面' },
+                { word: 'noodle', phonetic: '/ˈnuːdl/', meaning: '面条' },
+                { word: 'rice', phonetic: '/raɪs/', meaning: '米饭' },
+                { word: 'bread', phonetic: '/bred/', meaning: '面包' },
+                { word: 'pizza', phonetic: '/ˈpiːtsə/', meaning: '披萨' },
+                { word: 'hamburger', phonetic: '/ˈhæmbɜːɡə/', meaning: '汉堡' },
+                { word: 'hotdog', phonetic: '/ˈhɒtdɒɡ/', meaning: '热狗' },
+                { word: 'sandwich', phonetic: '/ˈsænwɪtʃ/', meaning: '三明治' },
+                { word: 'tea', phonetic: '/tiː/', meaning: '茶' },
+                { word: 'coffee', phonetic: '/ˈkɒfi/', meaning: '咖啡' },
+                { word: 'juice', phonetic: '/dʒuːs/', meaning: '果汁' },
+                { word: 'apple', phonetic: '/ˈæpl/', meaning: '苹果汁' },
+                { word: 'orange', phonetic: '/ˈɒrɪndʒ/', meaning: '橙汁' },
+                { word: 'grape', phonetic: '/ɡreɪp/', meaning: '葡萄汁' },
+                { word: 'watermelon', phonetic: '/ˈwɔːtəmelən/', meaning: '西瓜汁' },
+                { word: 'milk', phonetic: '/mɪlk/', meaning: '牛奶' },
+                { word: 'chocolate', phonetic: '/ˈtʃɒklət/', meaning: '巧克力牛奶' },
+                { word: 'strawberry', phonetic: '/ˈstrɔːbəri/', meaning: '草莓牛奶' },
+                { word: 'vanilla', phonetic: '/vəˈnɪlə/', meaning: '香草牛奶' },
+                { word: 'ice', phonetic: '/aɪs/', meaning: '冰牛奶' },
+                { word: 'water', phonetic: '/ˈwɔːtə/', meaning: '水' },
+                { word: 'mineral', phonetic: '/ˈmɪnərəl/', meaning: '矿泉水' },
+                { word: 'color', phonetic: '/ˈkʌlə/', meaning: '颜色' },
+                { word: 'red', phonetic: '/red/', meaning: '红色' },
+                { word: 'blue', phonetic: '/bluː/', meaning: '蓝色' },
+                { word: 'green', phonetic: '/ɡriːn/', meaning: '绿色' },
+                { word: 'yellow', phonetic: '/ˈjeləʊ/', meaning: '黄色' },
+                { word: 'orange', phonetic: '/ˈɒrɪndʒ/', meaning: '橙色' },
+                { word: 'purple', phonetic: '/ˈpɜːpl/', meaning: '紫色' },
+                { word: 'pink', phonetic: '/pɪŋk/', meaning: '粉色' },
+                { word: 'black', phonetic: '/blæk/', meaning: '黑色' },
+                { word: 'white', phonetic: '/waɪt/', meaning: '白色' },
+                { word: 'gray', phonetic: '/ɡreɪ/', meaning: '灰色' },
+                { word: 'brown', phonetic: '/braʊn/', meaning: '棕色' },
+                { word: 'gold', phonetic: '/ɡəʊld/', meaning: '金色' },
+                { word: 'silver', phonetic: '/ˈsɪlvə/', meaning: '银色' },
+                { word: 'bronze', phonetic: '/brɒnz/', meaning: '青铜色' },
+                { word: 'copper', phonetic: '/ˈkɒpə/', meaning: '铜色' },
+                { word: 'person', phonetic: '/ˈpɜːsn/', meaning: '人' },
+                { word: 'man', phonetic: '/mæn/', meaning: '男人' },
+                { word: 'woman', phonetic: '/ˈwʊmən/', meaning: '女人' },
+                { word: 'boy', phonetic: '/bɔɪ/', meaning: '男孩' },
+                { word: 'girl', phonetic: '/ɡɜːl/', meaning: '女孩' },
+                { word: 'baby', phonetic: '/ˈbeɪbi/', meaning: '婴儿' },
+                { word: 'child', phonetic: '/tʃaɪld/', meaning: '孩子' },
+                { word: 'children', phonetic: '/ˈtʃɪldrən/', meaning: '孩子们' },
+                { word: 'parent', phonetic: '/ˈpeərənt/', meaning: '父母' },
+                { word: 'father', phonetic: '/ˈfɑːðə/', meaning: '父亲' },
+                { word: 'mother', phonetic: '/ˈmʌðə/', meaning: '母亲' },
+                { word: 'dad', phonetic: '/dæd/', meaning: '爸爸' },
+                { word: 'mom', phonetic: '/mɒm/', meaning: '妈妈' },
+                { word: 'grandparent', phonetic: '/ˈɡrændpeərənt/', meaning: '祖父母' },
+                { word: 'grandfather', phonetic: '/ˈɡrændfɑːðə/', meaning: '祖父' },
+                { word: 'grandmother', phonetic: '/ˈɡrændmʌðə/', meaning: '祖母' },
+                { word: 'grandpa', phonetic: '/ˈɡrændpɑː/', meaning: '爷爷' },
+                { word: 'grandma', phonetic: '/ˈɡrændmɑː/', meaning: '奶奶' },
+                { word: 'sibling', phonetic: '/ˈsɪblɪŋ/', meaning: '兄弟姐妹' },
+                { word: 'brother', phonetic: '/ˈbrʌðə/', meaning: '兄弟' },
+                { word: 'sister', phonetic: '/ˈsɪstə/', meaning: '姐妹' },
+                { word: 'cousin', phonetic: '/ˈkʌzn/', meaning: '堂兄弟姐妹' },
+                { word: 'aunt', phonetic: '/ɑːnt/', meaning: '阿姨' },
+                { word: 'uncle', phonetic: '/ˈʌŋkl/', meaning: '叔叔' },
+                { word: 'family', phonetic: '/ˈfæməli/', meaning: '家庭' },
+                { word: 'friend', phonetic: '/frend/', meaning: '朋友' },
+                { word: 'classmate', phonetic: '/ˈklɑːsmeɪt/', meaning: '同学' },
+                { word: 'teammate', phonetic: '/ˈtiːmmeɪt/', meaning: '队友' },
+                { word: 'neighbor', phonetic: '/ˈneɪbə/', meaning: '邻居' },
+                { word: 'doctor', phonetic: '/ˈdɒktə/', meaning: '医生' },
+                { word: 'nurse', phonetic: '/nɜːs/', meaning: '护士' },
+                { word: 'teacher', phonetic: '/ˈtiːtʃə/', meaning: '老师' },
+                { word: 'student', phonetic: '/ˈstjuːdənt/', meaning: '学生' },
+                { word: 'pilot', phonetic: '/ˈpaɪlət/', meaning: '飞行员' },
+                { word: 'driver', phonetic: '/ˈdraɪvə/', meaning: '司机' },
+                { word: 'chef', phonetic: '/ʃef/', meaning: '厨师' },
+                { word: 'cook', phonetic: '/kʊk/', meaning: '厨师' },
+                { word: 'waiter', phonetic: '/ˈweɪtə/', meaning: '服务员' },
+                { word: 'cashier', phonetic: '/kæˈʃɪə/', meaning: '收银员' },
+                { word: 'salesperson', phonetic: '/ˈseɪlzpɜːsn/', meaning: '销售人员' },
+                { word: 'police', phonetic: '/pəˈliːs/', meaning: '警察' },
+                { word: 'firefighter', phonetic: '/ˈfaɪəfaɪtə/', meaning: '消防员' },
+                { word: 'mailman', phonetic: '/ˈmeɪlmən/', meaning: '邮递员' },
+                { word: 'farmer', phonetic: '/ˈfɑːmə/', meaning: '农民' },
+                { word: 'builder', phonetic: '/ˈbɪldə/', meaning: '建筑工人' },
+                { word: 'carpenter', phonetic: '/ˈkɑːpəntə/', meaning: '木匠' },
+                { word: 'electrician', phonetic: '/ɪˌlekˈtrɪʃn/', meaning: '电工' },
+                { word: 'plumber', phonetic: '/ˈplʌmə/', meaning: '水管工' },
+                { word: 'scientist', phonetic: '/ˈsaɪəntɪst/', meaning: '科学家' },
+                { word: 'inventor', phonetic: '/ɪnˈventə/', meaning: '发明家' },
+                { word: 'artist', phonetic: '/ˈɑːtɪst/', meaning: '艺术家' },
+                { word: 'painter', phonetic: '/ˈpeɪntə/', meaning: '画家' },
+                { word: 'musician', phonetic: '/mjuːˈzɪʃn/', meaning: '音乐家' },
+                { word: 'singer', phonetic: '/ˈsɪŋə/', meaning: '歌手' },
+                { word: 'dancer', phonetic: '/ˈdɑːnsə/', meaning: '舞者' },
+                { word: 'actor', phonetic: '/ˈæktə/', meaning: '演员' },
+                { word: 'actress', phonetic: '/ˈæktrəs/', meaning: '女演员' },
+                { word: 'writer', phonetic: '/ˈraɪtə/', meaning: '作家' },
+                { word: 'poet', phonetic: '/ˈpəʊɪt/', meaning: '诗人' },
+                { word: 'day', phonetic: '/deɪ/', meaning: '天' },
+                { word: 'week', phonetic: '/wiːk/', meaning: '星期' },
+                { word: 'month', phonetic: '/mʌnθ/', meaning: '月' },
+                { word: 'year', phonetic: '/jɪə/', meaning: '年' },
+                { word: 'today', phonetic: '/təˈdeɪ/', meaning: '今天' },
+                { word: 'tomorrow', phonetic: '/təˈmɒrəʊ/', meaning: '明天' },
+                { word: 'yesterday', phonetic: '/ˈjestədeɪ/', meaning: '昨天' },
+                { word: 'morning', phonetic: '/ˈmɔːnɪŋ/', meaning: '早晨' },
+                { word: 'afternoon', phonetic: '/ˌɑːftəˈnuːn/', meaning: '下午' },
+                { word: 'evening', phonetic: '/ˈiːvnɪŋ/', meaning: '晚上' },
+                { word: 'night', phonetic: '/naɪt/', meaning: '夜晚' },
+                { word: 'Monday', phonetic: '/ˈmʌndeɪ/', meaning: '星期一' },
+                { word: 'Tuesday', phonetic: '/ˈtjuːzdeɪ/', meaning: '星期二' },
+                { word: 'Wednesday', phonetic: '/ˈwenzdeɪ/', meaning: '星期三' },
+                { word: 'Thursday', phonetic: '/ˈθɜːzdeɪ/', meaning: '星期四' },
+                { word: 'Friday', phonetic: '/ˈfraɪdeɪ/', meaning: '星期五' },
+                { word: 'Saturday', phonetic: '/ˈsætədeɪ/', meaning: '星期六' },
+                { word: 'Sunday', phonetic: '/ˈsʌndeɪ/', meaning: '星期日' },
+                { word: 'January', phonetic: '/ˈdʒænjuəri/', meaning: '一月' },
+                { word: 'February', phonetic: '/ˈfebruəri/', meaning: '二月' },
+                { word: 'March', phonetic: '/mɑːtʃ/', meaning: '三月' },
+                { word: 'April', phonetic: '/ˈeɪprəl/', meaning: '四月' },
+                { word: 'May', phonetic: '/meɪ/', meaning: '五月' },
+                { word: 'June', phonetic: '/dʒuːn/', meaning: '六月' },
+                { word: 'July', phonetic: '/dʒʊˈlaɪ/', meaning: '七月' },
+                { word: 'August', phonetic: '/ˈɔːɡəst/', meaning: '八月' },
+                { word: 'September', phonetic: '/sepˈtembə/', meaning: '九月' },
+                { word: 'October', phonetic: '/ɒkˈtəʊbə/', meaning: '十月' },
+                { word: 'November', phonetic: '/nəʊˈvembə/', meaning: '十一月' },
+                { word: 'December', phonetic: '/dɪˈsembə/', meaning: '十二月' },
+                { word: 'spring', phonetic: '/sprɪŋ/', meaning: '春天' },
+                { word: 'summer', phonetic: '/ˈsʌmə/', meaning: '夏天' },
+                { word: 'autumn', phonetic: '/ˈɔːtəm/', meaning: '秋天' },
+                { word: 'winter', phonetic: '/ˈwɪntə/', meaning: '冬天' },
+                { word: 'weather', phonetic: '/ˈweðə/', meaning: '天气' },
+                { word: 'sunny', phonetic: '/ˈsʌni/', meaning: '晴天' },
+                { word: 'cloudy', phonetic: '/ˈklaʊdi/', meaning: '多云' },
+                { word: 'rainy', phonetic: '/ˈreɪni/', meaning: '下雨' },
+                { word: 'windy', phonetic: '/ˈwɪndi/', meaning: '有风' },
+                { word: 'snowy', phonetic: '/ˈsnəʊi/', meaning: '下雪' },
+                { word: 'hot', phonetic: '/hɒt/', meaning: '热' },
+                { word: 'cold', phonetic: '/kəʊld/', meaning: '冷' },
+                { word: 'warm', phonetic: '/wɔːm/', meaning: '温暖' },
+                { word: 'cool', phonetic: '/kuːl/', meaning: '凉爽' },
+                { word: 'happy', phonetic: '/ˈhæpi/', meaning: '开心' },
+                { word: 'sad', phonetic: '/sæd/', meaning: '难过' },
+                { word: 'angry', phonetic: '/ˈæŋɡri/', meaning: '生气' },
+                { word: 'scared', phonetic: '/skeəd/', meaning: '害怕' },
+                { word: 'excited', phonetic: '/ɪkˈsaɪtɪd/', meaning: '兴奋' },
+                { word: 'tired', phonetic: '/ˈtaɪəd/', meaning: '疲倦' },
+                { word: 'hungry', phonetic: '/ˈhʌŋɡri/', meaning: '饥饿' },
+                { word: 'thirsty', phonetic: '/ˈθɜːsti/', meaning: '口渴' },
+                { word: 'full', phonetic: '/fʊl/', meaning: '饱' },
+                { word: 'big', phonetic: '/bɪɡ/', meaning: '大' },
+                { word: 'small', phonetic: '/smɔːl/', meaning: '小' },
+                { word: 'tall', phonetic: '/tɔːl/', meaning: '高' },
+                { word: 'short', phonetic: '/ʃɔːt/', meaning: '矮' },
+                { word: 'long', phonetic: '/lɒŋ/', meaning: '长' },
+                { word: 'short', phonetic: '/ʃɔːt/', meaning: '短' },
+                { word: 'wide', phonetic: '/waɪd/', meaning: '宽' },
+                { word: 'narrow', phonetic: '/ˈnærəʊ/', meaning: '窄' },
+                { word: 'thick', phonetic: '/θɪk/', meaning: '厚' },
+                { word: 'thin', phonetic: '/θɪn/', meaning: '薄' },
+                { word: 'heavy', phonetic: '/ˈhevi/', meaning: '重' },
+                { word: 'light', phonetic: '/laɪt/', meaning: '轻' },
+                { word: 'fast', phonetic: '/fɑːst/', meaning: '快' },
+                { word: 'slow', phonetic: '/sləʊ/', meaning: '慢' },
+                { word: 'good', phonetic: '/ɡʊd/', meaning: '好' },
+                { word: 'bad', phonetic: '/bæd/', meaning: '坏' },
+                { word: 'nice', phonetic: '/naɪs/', meaning: '美好' },
+                { word: 'ugly', phonetic: '/ˈʌɡli/', meaning: '丑陋' },
+                { word: 'beautiful', phonetic: '/ˈbjuːtɪfl/', meaning: '美丽' },
+                { word: 'handsome', phonetic: '/ˈhænsəm/', meaning: '英俊' },
+                { word: 'smart', phonetic: '/smɑːt/', meaning: '聪明' },
+                { word: 'stupid', phonetic: '/ˈstjuːpɪd/', meaning: '愚蠢' },
+                { word: 'kind', phonetic: '/kaɪnd/', meaning: '善良' },
+                { word: 'mean', phonetic: '/miːn/', meaning: '刻薄' },
+                { word: 'funny', phonetic: '/ˈfʌni/', meaning: '有趣' },
+                { word: 'boring', phonetic: '/ˈbɔːrɪŋ/', meaning: '无聊' },
+                { word: 'easy', phonetic: '/ˈiːzi/', meaning: '容易' },
+                { word: 'difficult', phonetic: '/ˈdɪfɪkəlt/', meaning: '困难' },
+                { word: 'new', phonetic: '/njuː/', meaning: '新' },
+                { word: 'old', phonetic: '/əʊld/', meaning: '旧' },
+                { word: 'young', phonetic: '/jʌŋ/', meaning: '年轻' },
+                { word: 'old', phonetic: '/əʊld/', meaning: '年老' },
+                { word: 'first', phonetic: '/fɜːst/', meaning: '第一' },
+                { word: 'second', phonetic: '/ˈsekənd/', meaning: '第二' },
+                { word: 'third', phonetic: '/θɜːd/', meaning: '第三' },
+                { word: 'fourth', phonetic: '/fɔːθ/', meaning: '第四' },
+                { word: 'fifth', phonetic: '/fɪfθ/', meaning: '第五' },
+                { word: 'sixth', phonetic: '/sɪksθ/', meaning: '第六' },
+                { word: 'seventh', phonetic: '/ˈsevnθ/', meaning: '第七' },
+                { word: 'eighth', phonetic: '/eɪtθ/', meaning: '第八' },
+                { word: 'ninth', phonetic: '/naɪnθ/', meaning: '第九' },
+                { word: 'tenth', phonetic: '/tenθ/', meaning: '第十' },
+                { word: 'one', phonetic: '/wʌn/', meaning: '一' },
+                { word: 'two', phonetic: '/tuː/', meaning: '二' },
+                { word: 'three', phonetic: '/θriː/', meaning: '三' },
+                { word: 'four', phonetic: '/fɔː/', meaning: '四' },
+                { word: 'five', phonetic: '/faɪv/', meaning: '五' },
+                { word: 'six', phonetic: '/sɪks/', meaning: '六' },
+                { word: 'seven', phonetic: '/ˈsevn/', meaning: '七' },
+                { word: 'eight', phonetic: '/eɪt/', meaning: '八' },
+                { word: 'nine', phonetic: '/naɪn/', meaning: '九' },
+                { word: 'ten', phonetic: '/ten/', meaning: '十' },
+                { word: 'eleven', phonetic: '/ɪˈlevn/', meaning: '十一' },
+                { word: 'twelve', phonetic: '/twelv/', meaning: '十二' },
+                { word: 'thirteen', phonetic: '/ˌθɜːˈtiːn/', meaning: '十三' },
+                { word: 'fourteen', phonetic: '/ˌfɔːˈtiːn/', meaning: '十四' },
+                { word: 'fifteen', phonetic: '/ˌfɪfˈtiːn/', meaning: '十五' },
+                { word: 'sixteen', phonetic: '/ˌsɪksˈtiːn/', meaning: '十六' },
+                { word: 'seventeen', phonetic: '/ˌsevnˈtiːn/', meaning: '十七' },
+                { word: 'eighteen', phonetic: '/ˌeɪˈtiːn/', meaning: '十八' },
+                { word: 'nineteen', phonetic: '/ˌnaɪnˈtiːn/', meaning: '十九' },
+                { word: 'twenty', phonetic: '/ˈtwenti/', meaning: '二十' },
+                { word: 'thirty', phonetic: '/ˈθɜːti/', meaning: '三十' },
+                { word: 'forty', phonetic: '/ˈfɔːti/', meaning: '四十' },
+                { word: 'fifty', phonetic: '/ˈfɪfti/', meaning: '五十' },
+                { word: 'sixty', phonetic: '/ˈsɪksti/', meaning: '六十' },
+                { word: 'seventy', phonetic: '/ˈsevnti/', meaning: '七十' },
+                { word: 'eighty', phonetic: '/ˈeɪti/', meaning: '八十' },
+                { word: 'ninety', phonetic: '/ˈnaɪnti/', meaning: '九十' },
+                { word: 'hundred', phonetic: '/ˈhʌndrəd/', meaning: '百' },
+                { word: 'thousand', phonetic: '/ˈθaʊznd/', meaning: '千' },
+                { word: 'and', phonetic: '/ænd/', meaning: '和' },
+                { word: 'or', phonetic: '/ɔː/', meaning: '或者' },
+                { word: 'but', phonetic: '/bʌt/', meaning: '但是' },
+                { word: 'because', phonetic: '/bɪˈkɒz/', meaning: '因为' },
+                { word: 'so', phonetic: '/səʊ/', meaning: '所以' },
+                { word: 'if', phonetic: '/ɪf/', meaning: '如果' },
+                { word: 'when', phonetic: '/wen/', meaning: '当...时候' },
+                { word: 'where', phonetic: '/weə/', meaning: '哪里' },
+                { word: 'what', phonetic: '/wɒt/', meaning: '什么' },
+                { word: 'who', phonetic: '/huː/', meaning: '谁' },
+                { word: 'which', phonetic: '/wɪtʃ/', meaning: '哪一个' },
+                { word: 'why', phonetic: '/waɪ/', meaning: '为什么' },
+                { word: 'how', phonetic: '/haʊ/', meaning: '怎么样' },
+                { word: 'this', phonetic: '/ðɪs/', meaning: '这个' },
+                { word: 'that', phonetic: '/ðæt/', meaning: '那个' },
+                { word: 'these', phonetic: '/ðiːz/', meaning: '这些' },
+                { word: 'those', phonetic: '/ðəʊz/', meaning: '那些' },
+                { word: 'here', phonetic: '/hɪə/', meaning: '这里' },
+                { word: 'there', phonetic: '/ðeə/', meaning: '那里' },
+                { word: 'now', phonetic: '/naʊ/', meaning: '现在' },
+                { word: 'then', phonetic: '/ðen/', meaning: '然后' },
+                { word: 'today', phonetic: '/təˈdeɪ/', meaning: '今天' },
+                { word: 'tomorrow', phonetic: '/təˈmɒrəʊ/', meaning: '明天' },
+                { word: 'yesterday', phonetic: '/ˈjestədeɪ/', meaning: '昨天' },
+                { word: 'come', phonetic: '/kʌm/', meaning: '来' },
+                { word: 'go', phonetic: '/ɡəʊ/', meaning: '去' },
+                { word: 'run', phonetic: '/rʌn/', meaning: '跑' },
+                { word: 'walk', phonetic: '/wɔːk/', meaning: '走' },
+                { word: 'jump', phonetic: '/dʒʌmp/', meaning: '跳' },
+                { word: 'swim', phonetic: '/swɪm/', meaning: '游泳' },
+                { word: 'fly', phonetic: '/flaɪ/', meaning: '飞' },
+                { word: 'eat', phonetic: '/iːt/', meaning: '吃' },
+                { word: 'drink', phonetic: '/drɪŋk/', meaning: '喝' },
+                { word: 'sleep', phonetic: '/sliːp/', meaning: '睡觉' },
+                { word: 'play', phonetic: '/pleɪ/', meaning: '玩' },
+                { word: 'study', phonetic: '/ˈstʌdi/', meaning: '学习' },
+                { word: 'work', phonetic: '/wɜːk/', meaning: '工作' },
+                { word: 'read', phonetic: '/riːd/', meaning: '阅读' },
+                { word: 'write', phonetic: '/raɪt/', meaning: '写' },
+                { word: 'draw', phonetic: '/drɔː/', meaning: '画' },
+                { word: 'sing', phonetic: '/sɪŋ/', meaning: '唱歌' },
+                { word: 'dance', phonetic: '/dɑːns/', meaning: '跳舞' },
+                { word: 'listen', phonetic: '/ˈlɪsn/', meaning: '听' },
+                { word: 'speak', phonetic: '/spiːk/', meaning: '说' },
+                { word: 'talk', phonetic: '/tɔːk/', meaning: '谈话' },
+                { word: 'see', phonetic: '/siː/', meaning: '看' },
+                { word: 'watch', phonetic: '/wɒtʃ/', meaning: '观看' },
+                { word: 'look', phonetic: '/lʊk/', meaning: '看' },
+                { word: 'hear', phonetic: '/hɪə/', meaning: '听见' },
+                { word: 'smell', phonetic: '/smel/', meaning: '闻' },
+                { word: 'taste', phonetic: '/teɪst/', meaning: '尝' },
+                { word:
